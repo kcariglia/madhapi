@@ -3,10 +3,12 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "hapiserver_demo"
+name = "madhapi_server"
 version = "0.0.1"
 requires-python = ">=3.8"
 dependencies = [
+  "pandas",
+  "madrigal",
   "hapiserver @ git+https://github.com/hapi-server/server-python.git"
 ]
 
@@ -19,7 +21,7 @@ test = [
 ]
 
 [tool.setuptools]
-packages = ["hapiserver_demo"]
+packages = ["madhapi_server"]
 
 [tool.setuptools.package-data]
-hapiserver_demo = ["*.json"]
+madhapi_server = ["*.json"]
