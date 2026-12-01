@@ -178,6 +178,8 @@ def _map_parms(kinst, kindat, parameters):
         parmList = [parm.replace(" ", "") for parm in catalogParms]
         parms = standardTimeParms + parmList
         parms = [parm.lower() for parm in parms]
+        if ".." in parms:
+            parms.remove("..")
         return(parms)
     else:
         # ensure parameters is a list

@@ -73,7 +73,7 @@ def generate_madhapi_hdf_catalog_by_category(category, startDT, endDT):
 
         if kinst not in madhapi_catalog_dict.keys():
             madhapi_catalog_dict[kinst] = {}
-        print(f"expFileList is {len(expFileList)} files long")
+        #print(f"DEBUG: expFileList is {len(expFileList)} files long")
         for thisFile in expFileList:
             thisFileName = thisFile
             metaFileName = thisFile
@@ -201,11 +201,20 @@ def generate_madhapi_catalog_json():
         try:
             thisCatalogDict["id"] = str(int(kinst)) + "_" + str(int(kindat))
             thisCatalogDict["title"] = madInstObj.getInstrumentName(kinst) + ", " + kindatDesc
-            thisCatalogDict["info"] = {
-                    "startDate" : sDT.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                    "stopDate" : eDT.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                    "parameters" : parms
-                }
+            instCategory = madInstObj.getCategoryId(kinst)
+
+            match instCategory:
+                case 14:
+                    # magnetometer
+                    thisCatalogDict["id"] += "/mag"
+                case _:
+                    pass
+            
+            thisCatalogDict["info"] = generate_info_json(str(int(kinst)) + "_" + str(int(kindat)),
+                                    sDT.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                    eDT.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                    parms,
+                                    instCategory)
         except:
             traceback.print_exc()
             continue # tmp only
@@ -214,7 +223,7 @@ def generate_madhapi_catalog_json():
     
     thisCatalogFile = os.path.join(madhapi.MADHAPI_HOME, "catalog.json")
     with open(thisCatalogFile, "w") as f:
-        json.dump(catalogJson, f)
+        json.dump(catalogJson, f, indent=4)
 
 
 def generate_parm_json_headers(madParms):
@@ -265,7 +274,7 @@ def generate_parm_json_headers(madParms):
     return(parmsList)
 
 
-def generate_info_json(id, infoStart, infoStop, madParms, format="csv"):
+def generate_info_json(id, infoStart, infoStop, madParms, instCategory, format="csv"):
     """
     Generate info.json corresponding to dset id, startTime, stopTime, and madParms.
 
@@ -292,6 +301,31 @@ def generate_info_json(id, infoStart, infoStop, madParms, format="csv"):
     kinst, kindat = madhapi._get_kinst_kindat(id)
     # madParms come in with time parms
     parmJsonList = generate_parm_json_headers(madParms)
+
+    if instCategory == 14:
+        # magnetometer; add extra parameters
+        units = "nT" if "_nt" in madParms.join(" ") else "T"
+        field_vector = {"name": "Field_Vector",
+                    "type": "double",
+                    "size": [
+                    3
+                    ],
+                    "units": [
+                    units,
+                    ],
+                    "coordinateSystemName": "Cartesian",
+                    "vectorComponents": [
+                    "x",
+                    "y",
+                    "z"
+                    ],
+                    "fill": "NaN",
+                    "description": f"The vector value of the magnetic field. Combines the geodetic components {"bd_nt, be_nt, and bn_nt" if units == "nT" else "bd, be, and bn"}.",
+                    "label": [
+                    "X",
+                    "Y",
+                    "Z"]}
+        parmJsonList.append(field_vector)
     
     infoStartDate = infoStart.strftime("%Y-%m-%dT%H:%M:%SZ")
     infoStopDate = infoStop.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -309,7 +343,7 @@ def generate_info_json(id, infoStart, infoStop, madParms, format="csv"):
         #"description" : ?????
 
         # instrument location from metadata [lon, lat, alt]
-        "geoLocation" : [madInst.getLongitude(kinst), madInst.getLatitude(kinst), madInst.getAltitude(kinst)],
+        "geoLocation" : [madInst.getLongitude(kinst), madInst.getLatitude(kinst)] if madInst.getAltitude(kinst) == 0 else [madInst.getLongitude(kinst), madInst.getLatitude(kinst), madInst.getAltitude(kinst)],
 
         #"resourceURL" : # use the w3id link? - only works at file level
         #"creationDate" : # get this from fileTab? could be out of date/inconsistent
@@ -322,9 +356,13 @@ def generate_info_json(id, infoStart, infoStop, madParms, format="csv"):
         # will need to play around with this one
         # "maxRequestDuration"
     }
+
+    if instCategory == 14:
+        infoDict["unitsSchema"] = "vounits1.1"
+
     with open(thisInfoFile, "w") as f:
-        json.dump(infoDict, f)
-    return(thisInfoFile)
+        json.dump(infoDict, f, indent=4)
+    return(infoDict)
 
 
 def generate_info_from_catalog():
