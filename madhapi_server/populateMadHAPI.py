@@ -187,8 +187,10 @@ def generate_madhapi_catalog_json():
         print(f"kinst is {catalogDF["kinst"][idx]} and kindat is {catalogDF["kindat"][idx]}")
         kinst = int(catalogDF["kinst"][idx].astype(int))
         kindat = int(catalogDF["kindat"][idx].astype(int))
-        sDT = catalogDF["start"][idx]
-        eDT = catalogDF["end"][idx]
+        sDT = str(catalogDF["start"][idx]).split()
+        sDT = sDT[0] + "T" + sDT[1] +"Z"
+        eDT = str(catalogDF["end"][idx]).split()
+        eDT = eDT[0] + "T" + eDT[1] +"Z"
         parms = [parm.replace(" ", "") for parm in str(catalogDF["parms"][idx])[1:-1].replace("'", "").split(",")]
         try:
             kindatDesc = madKindatObj.getKindatDescription(kindat, kinst=kinst)
@@ -211,8 +213,8 @@ def generate_madhapi_catalog_json():
                     pass
             
             thisCatalogDict["info"] = generate_info_json(str(int(kinst)) + "_" + str(int(kindat)),
-                                    sDT.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                                    eDT.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                    sDT,
+                                    eDT,
                                     parms,
                                     instCategory)
         except:
@@ -304,7 +306,7 @@ def generate_info_json(id, infoStart, infoStop, madParms, instCategory, format="
 
     if instCategory == 14:
         # magnetometer; add extra parameters
-        units = "nT" if "_nt" in madParms.join(" ") else "T"
+        units = "nT" if "_nt" in " ".join(madParms) else "T"
         field_vector = {"name": "Field_Vector",
                     "type": "double",
                     "size": [
@@ -327,8 +329,8 @@ def generate_info_json(id, infoStart, infoStop, madParms, instCategory, format="
                     "Z"]}
         parmJsonList.append(field_vector)
     
-    infoStartDate = infoStart.strftime("%Y-%m-%dT%H:%M:%SZ")
-    infoStopDate = infoStop.strftime("%Y-%m-%dT%H:%M:%SZ")
+    infoStartDate = infoStart
+    infoStopDate = infoStop
 
     madInst = madrigal.metadata.MadrigalInstrument()
 

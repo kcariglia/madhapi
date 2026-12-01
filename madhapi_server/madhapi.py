@@ -70,6 +70,8 @@ def info(dataset_id):
     """
     # first check if info obj we want already exists. if not,
     # generate it
+    if dataset_id.endswith("/mag"):
+        dataset_id = dataset_id[:-4]
     try:
         thisInfoFile = os.path.join(MADHAPI_HOME, "info") + "/" + dataset_id + ".json"
         if os.path.exists(thisInfoFile):
@@ -105,6 +107,8 @@ def data(dataset_id, parameters, start, stop, format="csv"):
     format : str
         Format of data response
     """
+    if dataset_id.endswith("/mag"):
+        dataset_id = dataset_id[:-4]
     start = dateutil.parser.parse(start)
     stop = dateutil.parser.parse(stop)
     startDT = start.replace(tzinfo=datetime.timezone.utc)
