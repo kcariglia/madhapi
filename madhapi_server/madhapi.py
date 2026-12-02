@@ -118,7 +118,7 @@ def data(dataset_id, parameters, start, stop, format="csv"):
     madParms = _map_parms(kinst, kindat, parameters)
     #print(f"DEBUG: madParms are {madParms}")
 
-    query = MADRIGAL + "/getHAPIService.py?"
+    query = MADRIGAL + "getHAPIService.py?"
     query += "startDT=" + startDT.strftime("%Y-%m-%dT%H:%M:%SZ") + "&"
     query += "endDT=" + endDT.strftime("%Y-%m-%dT%H:%M:%SZ") + "&"
     query += "kinst=" + str(kinst) + "&"
