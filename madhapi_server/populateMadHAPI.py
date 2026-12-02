@@ -266,9 +266,11 @@ def generate_parm_json_headers(madParms):
 
         if thisParmDict["type"] == "string":
             thisParmDict["length"] = madParmInfo.getStringLen(thisParm)
+            thisParmDict["fill"] = "N/A"
+        else:
+            thisParmDict["fill"] = "NaN"
 
         thisParmDict["units"] = madParmInfo.getParmUnits(thisParm)
-        thisParmDict["fill"] = "NaN"
         thisParmDict["description"] = madParmInfo.getSimpleParmDescription(thisParm)
         # xarray for array types
         parmsList.append(thisParmDict)
